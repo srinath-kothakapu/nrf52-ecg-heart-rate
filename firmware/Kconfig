@@ -1,0 +1,11 @@
+mainmenu "nRF52 ECG heart rate"
+
+config APP_STREAM
+	bool "Send every sample over the console UART"
+	default y
+	help
+	  Prints one CSV line per sample (200 per second) and one line per
+	  beat, for host/capture.py. Turn it off if the UART is needed for
+	  something else.
+
+source "Kconfig.zephyr"

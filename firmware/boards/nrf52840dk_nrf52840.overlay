@@ -1,0 +1,31 @@
+/*
+ * AD8232 module on the nRF52840 DK
+ *
+ *   AD8232 OUTPUT -> P0.03 (AIN1, A0 on the Arduino header)
+ *   AD8232 LO+    -> P1.01
+ *   AD8232 LO-    -> P1.02
+ *   AD8232 3.3V   -> VDD,  GND -> GND,  SDN not connected (pulled up on the module)
+ */
+
+/ {
+	zephyr,user {
+		io-channels = <&adc 0>;
+		lo-gpios = <&gpio1 1 GPIO_ACTIVE_HIGH>, <&gpio1 2 GPIO_ACTIVE_HIGH>;
+	};
+};
+
+&adc {
+	#address-cells = <1>;
+	#size-cells = <0>;
+	status = "okay";
+
+	/* gain 1/6 with the 0.6 V reference: 0 to 3.6 V, enough for the 0 to 3.3 V AD8232 output */
+	channel@0 {
+		reg = <0>;
+		zephyr,gain = "ADC_GAIN_1_6";
+		zephyr,reference = "ADC_REF_INTERNAL";
+		zephyr,acquisition-time = <ADC_ACQ_TIME_DEFAULT>;
+		zephyr,input-positive = <NRF_SAADC_AIN1>;
+		zephyr,resolution = <12>;
+	};
+};
