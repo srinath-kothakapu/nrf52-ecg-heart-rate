@@ -1,0 +1,52 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  unit-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: cmake -S tests/c -B build/ctest
+      - run: cmake --build build/ctest
+      - run: ctest --test-dir build/ctest --output-on-failure
+
+  host-tests:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.10", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - run: pip install -r requirements.txt pytest
+      - run: pytest -v host/tests
+
+  firmware:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: zephyrproject-rtos/action-zephyr-setup@v1
+        with:
+          app-path: firmware
+          toolchains: arm-zephyr-eabi
+      - name: Build for nRF52840 DK
+        run: west build -b nrf52840dk/nrf52840 firmware -d build/fw 2>&1 | tee build-log.txt
+      - name: Memory usage
+        run: |
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          grep -E "Memory region|FLASH:|RAM:" build-log.txt >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nrf52840dk-firmware
+          path: |
+            build/fw/zephyr/zephyr.hex
+            build/fw/zephyr/zephyr.elf
