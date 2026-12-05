@@ -1,0 +1,10 @@
+build/
+__pycache__/
+.pytest_cache/
+*.pyc
+.venv/
+# west workspace when building locally next to the repo
+/zephyr/
+/modules/
+/.west/
+data/run*
