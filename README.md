@@ -14,7 +14,7 @@ without any Zephyr code, and the same files run on the PC against a real
 annotated ECG recording and against synthetic signals with noise.
 
 **Status:** the detector is tested on the PC (results below) and the firmware
-builds in CI. I have not run it on a board with electrodes yet, so there are
+builds in CI (about 106 KB flash and 28 KB RAM, most of it the Bluetooth stack). I have not run it on a board with electrodes yet, so there are
 no measurements from real hardware here. The tests that still need the board
 are listed in [docs/requirements.md](docs/requirements.md).
 
